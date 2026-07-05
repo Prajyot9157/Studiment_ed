@@ -1,0 +1,3520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Studiment — Student Platform</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+                   RESET & VARIABLES
+                   ============================================================ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --primary-light: #818CF8;
+            --primary-bg: #EEF2FF;
+            --primary-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 8px 32px rgba(79, 70, 229, 0.15);
+            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --bottom-nav-height: 72px;
+            --header-height: 64px;
+            --bg: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #4B5563;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0F172A;
+            --card-bg: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #334155;
+            --gray-50: #1E293B;
+            --gray-100: #334155;
+            --gray-200: #475569;
+            --gray-300: #64748B;
+            --gray-400: #94A3B8;
+            --gray-500: #94A3B8;
+            --gray-600: #CBD5E1;
+            --gray-700: #E2E8F0;
+            --gray-800: #F1F5F9;
+            --gray-900: #F8FAFC;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 32px rgba(79, 70, 229, 0.25);
+            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.2);
+            --primary-bg: #1E1B4B;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: calc(var(--bottom-nav-height) + 20px);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .flex-col {
+            display: flex;
+            flex-direction: column;
+        }
+        .gap-1 {
+            gap: 4px;
+        }
+        .gap-2 {
+            gap: 8px;
+        }
+        .gap-3 {
+            gap: 12px;
+        }
+        .gap-4 {
+            gap: 16px;
+        }
+        .gap-6 {
+            gap: 24px;
+        }
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        .text-xs {
+            font-size: 0.75rem;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .fw-600 {
+            font-weight: 600;
+        }
+        .fw-700 {
+            font-weight: 700;
+        }
+        .fw-800 {
+            font-weight: 800;
+        }
+        .mt-2 {
+            margin-top: 8px;
+        }
+        .mt-3 {
+            margin-top: 12px;
+        }
+        .mt-4 {
+            margin-top: 16px;
+        }
+        .mt-6 {
+            margin-top: 24px;
+        }
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+        .mb-3 {
+            margin-bottom: 12px;
+        }
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .relative {
+            position: relative;
+        }
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        /* ============================================================
+                   LOGIN
+                   ============================================================ */
+        #loginPage {
+            min-height: 100vh;
+            width: 100%;
+            background: linear-gradient(135deg, #EEF2FF 0%, #C7D2FE 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        [data-theme="dark"] #loginPage {
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px 32px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(79, 70, 229, 0.15);
+            transition: background 0.3s ease;
+        }
+        .login-card .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .login-card .logo i {
+            font-size: 28px;
+            color: var(--primary);
+        }
+        .login-card .logo h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .login-card .logo h1 span {
+            color: var(--primary);
+        }
+        .login-card .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+        .login-card .form-group {
+            margin-bottom: 18px;
+        }
+        .login-card label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: var(--bg);
+            color: var(--text-primary);
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+            background: var(--card-bg);
+        }
+        .login-card input::placeholder {
+            color: var(--text-muted);
+        }
+        .login-card .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-gradient);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            margin-top: 6px;
+            position: relative;
+        }
+        .login-card .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.35);
+        }
+        .login-card .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .login-card .error-msg {
+            color: var(--danger);
+            font-size: 0.875rem;
+            margin-top: 8px;
+            min-height: 24px;
+        }
+        .login-card .otp-section {
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .login-card .otp-section .otp-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .login-card .otp-section .otp-row input {
+            flex: 1;
+        }
+        .login-card .otp-section .otp-row .btn-sm {
+            padding: 12px 20px;
+            background: var(--gray-200);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .login-card .otp-section .otp-row .btn-sm:hover:not(:disabled) {
+            background: var(--primary);
+            color: #fff;
+        }
+        .login-card .otp-section .otp-row .btn-sm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .login-card .otp-timer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            text-align: center;
+        }
+        .login-card .otp-status {
+            font-size: 0.8rem;
+            margin-top: 4px;
+            text-align: center;
+            min-height: 20px;
+        }
+        .login-card .otp-status.success {
+            color: var(--success);
+        }
+        .login-card .otp-status.error {
+            color: var(--danger);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .spinner-sm {
+            width: 16px;
+            height: 16px;
+            border-width: 2px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============================================================
+                   APP SHELL
+                   ============================================================ */
+        #app {
+            display: none;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            padding-bottom: calc(var(--bottom-nav-height) + 12px);
+            transition: background 0.3s ease;
+        }
+        @media(min-width:481px) {
+            #app {
+                border-left: 1px solid var(--border-color);
+                border-right: 1px solid var(--border-color);
+                box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
+            }
+            .bottom-nav {
+                border-radius: 0 0 var(--radius) var(--radius);
+            }
+        }
+
+        /* ============================================================
+                   HEADER
+                   ============================================================ */
+        .app-header {
+            background: var(--card-bg);
+            padding: 12px 20px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s ease, border-color 0.3s ease;
+            min-height: var(--header-height);
+        }
+        .app-header .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .app-header .greeting {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .app-header .greeting .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .app-header .greeting .text .name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .app-header .greeting .text .sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .app-header .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .app-header .header-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: var(--transition);
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .app-header .header-actions button:hover {
+            background: var(--gray-100);
+            color: var(--text-primary);
+        }
+        .app-header .header-actions button.danger:hover {
+            color: var(--danger);
+            background: #FEE2E2;
+        }
+        [data-theme="dark"] .app-header .header-actions button:hover {
+            background: var(--gray-800);
+        }
+        [data-theme="dark"] .app-header .header-actions button.danger:hover {
+            background: #450A0A;
+        }
+
+        /* ============================================================
+                   BOTTOM NAV
+                   ============================================================ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 4px 0 env(safe-area-inset-bottom, 8px);
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.04);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 10px;
+            font-family: inherit;
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 0.55rem;
+            font-weight: 500;
+            position: relative;
+            min-width: 48px;
+        }
+        .bottom-nav .nav-item i {
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+        .bottom-nav .nav-item span {
+            font-size: 0.6rem;
+            margin-top: 1px;
+        }
+        .bottom-nav .nav-item.active {
+            color: var(--primary);
+        }
+        .bottom-nav .nav-item.active i {
+            transform: translateY(-2px);
+        }
+        .bottom-nav .nav-item .badge-dot {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+        }
+
+        /* ============================================================
+                   MAIN CONTENT
+                   ============================================================ */
+        .main-content {
+            padding: 16px 20px 100px;
+        }
+        .tab-view {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+                   SECTION HEADER
+                   ============================================================ */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .section-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .section-header .view-all {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        .section-header .view-all:hover {
+            background: var(--primary-bg);
+        }
+
+        /* ============================================================
+                   NEXT CLASS CARD
+                   ============================================================ */
+        .next-class-card {
+            background: var(--primary-gradient);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            color: #fff;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .next-class-card::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .next-class-card::before {
+            content: '';
+            position: absolute;
+            right: 40px;
+            bottom: -60px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .next-class-card .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            opacity: 0.8;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+        .next-class-card .title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        .next-class-card .meta {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        .next-class-card .meta i {
+            margin-right: 4px;
+        }
+        .next-class-card .btn-join {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 8px 22px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .next-class-card .btn-join:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .next-class-card .btn-join:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ============================================================
+                   QUICK ACCESS
+                   ============================================================ */
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .quick-access-item {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 14px 8px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            color: var(--text-secondary);
+        }
+        .quick-access-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-light);
+        }
+        .quick-access-item .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        .quick-access-item .icon.blue {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+        .quick-access-item .icon.purple {
+            background: #EDE9FE;
+            color: #7C3AED;
+        }
+        .quick-access-item .icon.green {
+            background: #D1FAE5;
+            color: #059669;
+        }
+        .quick-access-item .icon.orange {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+        .quick-access-item .icon.red {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+        .quick-access-item .icon.teal {
+            background: #CCFBF1;
+            color: #0D9488;
+        }
+        .quick-access-item .icon.pink {
+            background: #FCE7F3;
+            color: #DB2777;
+        }
+        .quick-access-item .icon.indigo {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+        [data-theme="dark"] .quick-access-item .icon.blue {
+            background: #1E3A5F;
+            color: #60A5FA;
+        }
+        [data-theme="dark"] .quick-access-item .icon.purple {
+            background: #2E1A5E;
+            color: #A78BFA;
+        }
+        [data-theme="dark"] .quick-access-item .icon.green {
+            background: #064E3B;
+            color: #34D399;
+        }
+        [data-theme="dark"] .quick-access-item .icon.orange {
+            background: #78350F;
+            color: #FBBF24;
+        }
+        [data-theme="dark"] .quick-access-item .icon.red {
+            background: #7F1D1D;
+            color: #F87171;
+        }
+        [data-theme="dark"] .quick-access-item .icon.teal {
+            background: #134E4A;
+            color: #2DD4BF;
+        }
+        [data-theme="dark"] .quick-access-item .icon.pink {
+            background: #831843;
+            color: #F472B6;
+        }
+        [data-theme="dark"] .quick-access-item .icon.indigo {
+            background: #1E1B4B;
+            color: #818CF8;
+        }
+        .quick-access-item .label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.2;
+        }
+
+        /* ============================================================
+                   ACTIVITY
+                   ============================================================ */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        .activity-item .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+        .activity-item .activity-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .activity-item .activity-info .title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        .activity-item .activity-info .desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .activity-item .activity-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ============================================================
+                   LEARNING PROGRESS
+                   ============================================================ */
+        .learning-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .learning-item {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .learning-item:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        .learning-item .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .learning-item .top .subject {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        .learning-item .top .percent {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+        }
+        .learning-item .progress-track {
+            width: 100%;
+            height: 5px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .learning-item .progress-track .fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--primary-gradient);
+            transition: width 0.8s ease;
+        }
+
+        /* ============================================================
+                   SUBJECT CHIPS
+                   ============================================================ */
+        .subject-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .subject-chip {
+            background: var(--card-bg);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            cursor: default;
+        }
+        .subject-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* ============================================================
+                   MATERIAL GRID
+                   ============================================================ */
+        .material-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .material-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+        }
+        .material-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-light);
+        }
+        .material-card .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .material-card .card-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .material-card .card-icon.pdf {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        .material-card .card-icon.notes {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .material-card .card-icon.assignment {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .material-card .card-icon.pyq {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .material-card .card-icon.video {
+            background: #EDE9FE;
+            color: #6D28D9;
+        }
+        .material-card .card-icon.test {
+            background: #FCE7F3;
+            color: #9D174D;
+        }
+        [data-theme="dark"] .material-card .card-icon.pdf {
+            background: #450A0A;
+            color: #F87171;
+        }
+        [data-theme="dark"] .material-card .card-icon.notes {
+            background: #0A1628;
+            color: #60A5FA;
+        }
+        [data-theme="dark"] .material-card .card-icon.assignment {
+            background: #064E3B;
+            color: #34D399;
+        }
+        [data-theme="dark"] .material-card .card-icon.pyq {
+            background: #78350F;
+            color: #FBBF24;
+        }
+        [data-theme="dark"] .material-card .card-icon.video {
+            background: #2E1A5E;
+            color: #A78BFA;
+        }
+        [data-theme="dark"] .material-card .card-icon.test {
+            background: #831843;
+            color: #F472B6;
+        }
+        .material-card .card-title {
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+        .material-card .card-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .material-card .card-actions {
+            margin-top: 8px;
+        }
+        .material-card .card-actions .btn-sm {
+            padding: 4px 14px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .material-card .card-actions .btn-sm:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .material-card .card-actions .btn-sm:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .category-badge-sm {
+            display: inline-block;
+            padding: 1px 10px;
+            border-radius: 12px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+        }
+        .category-badge-sm.pdf {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        .category-badge-sm.notes {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .category-badge-sm.assignment {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .category-badge-sm.pyq {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .category-badge-sm.video {
+            background: #EDE9FE;
+            color: #6D28D9;
+        }
+        .category-badge-sm.test {
+            background: #FCE7F3;
+            color: #9D174D;
+        }
+        [data-theme="dark"] .category-badge-sm.pdf {
+            background: #450A0A;
+            color: #F87171;
+        }
+        [data-theme="dark"] .category-badge-sm.notes {
+            background: #0A1628;
+            color: #60A5FA;
+        }
+        [data-theme="dark"] .category-badge-sm.assignment {
+            background: #064E3B;
+            color: #34D399;
+        }
+        [data-theme="dark"] .category-badge-sm.pyq {
+            background: #78350F;
+            color: #FBBF24;
+        }
+        [data-theme="dark"] .category-badge-sm.video {
+            background: #2E1A5E;
+            color: #A78BFA;
+        }
+        [data-theme="dark"] .category-badge-sm.test {
+            background: #831843;
+            color: #F472B6;
+        }
+
+        /* ============================================================
+                   EMPTY STATE
+                   ============================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 2.8rem;
+            color: var(--gray-300);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+        .empty-state .sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+                   TOAST
+                   ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            width: 90%;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+            animation: slideDown 0.35s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto;
+            backdrop-filter: blur(4px);
+        }
+        .toast-success {
+            background: #065F46;
+        }
+        .toast-error {
+            background: #991B1B;
+        }
+        .toast-info {
+            background: #1E40AF;
+        }
+        .toast-warning {
+            background: #92400E;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-24px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .toast .toast-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0 4px;
+            transition: var(--transition);
+        }
+        .toast .toast-close:hover {
+            color: #fff;
+        }
+
+        /* ============================================================
+                   LOADING OVERLAY
+                   ============================================================ */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading-overlay.open {
+            display: flex;
+        }
+        .loading-overlay .spinner-large {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* ============================================================
+                   EXPLORE SUB-NAV
+                   ============================================================ */
+        .explore-sub-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 16px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .explore-sub-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .explore-sub-nav .sub-nav-item {
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            background: var(--gray-100);
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .explore-sub-nav .sub-nav-item.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .explore-sub-nav .sub-nav-item:hover:not(.active) {
+            background: var(--gray-200);
+        }
+        [data-theme="dark"] .explore-sub-nav .sub-nav-item {
+            background: var(--gray-800);
+            color: var(--text-secondary);
+        }
+        [data-theme="dark"] .explore-sub-nav .sub-nav-item:hover:not(.active) {
+            background: var(--gray-700);
+        }
+
+        /* ============================================================
+                   DOUBTS
+                   ============================================================ */
+        .doubt-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+        .doubt-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        .doubt-card .doubt-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        .doubt-card .doubt-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .doubt-card .doubt-meta span {
+            margin-right: 14px;
+        }
+        .doubt-card .doubt-question {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .doubt-card .doubt-status {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .doubt-card .doubt-status.answered {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .doubt-card .doubt-status.unanswered {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        [data-theme="dark"] .doubt-card .doubt-status.answered {
+            background: #064E3B;
+            color: #34D399;
+        }
+        [data-theme="dark"] .doubt-card .doubt-status.unanswered {
+            background: #78350F;
+            color: #FBBF24;
+        }
+        .doubt-card .doubt-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .doubt-card .doubt-footer .time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .doubt-card .doubt-footer .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .doubt-card .doubt-footer .actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .doubt-card .doubt-footer .actions button:hover {
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .btn-ask-doubt {
+            background: var(--primary-gradient);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-ask-doubt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.35);
+        }
+
+        .doubt-filter-group {
+            display: flex;
+            gap: 6px;
+        }
+        .doubt-filter-group .doubt-filter {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 12px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .doubt-filter-group .doubt-filter.active {
+            color: var(--primary);
+            background: var(--primary-bg);
+            font-weight: 600;
+        }
+        .doubt-filter-group .doubt-filter:hover:not(.active) {
+            background: var(--gray-100);
+        }
+        [data-theme="dark"] .doubt-filter-group .doubt-filter:hover:not(.active) {
+            background: var(--gray-800);
+        }
+
+        /* ============================================================
+                   PROFILE
+                   ============================================================ */
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .profile-card .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .profile-card .profile-name {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+        }
+        .profile-card .profile-institute {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .profile-card .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .profile-card .profile-grid .item {
+            background: var(--bg);
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .profile-card .profile-grid .item .label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .profile-card .profile-grid .item .value {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 2px;
+            color: var(--text-primary);
+        }
+        .profile-card .btn-logout {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: #FEE2E2;
+            color: #991B1B;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .profile-card .btn-logout:hover {
+            background: #FCA5A5;
+        }
+        [data-theme="dark"] .profile-card .btn-logout {
+            background: #450A0A;
+            color: #F87171;
+        }
+        [data-theme="dark"] .profile-card .btn-logout:hover {
+            background: #7F1D1D;
+        }
+
+        /* ============================================================
+                   SEARCH
+                   ============================================================ */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0 14px;
+            transition: var(--transition);
+            margin-bottom: 16px;
+        }
+        .search-bar:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08);
+        }
+        .search-bar i {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            outline: none;
+        }
+        .search-bar input::placeholder {
+            color: var(--text-muted);
+        }
+        .search-bar .clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.8rem;
+            display: none;
+        }
+        .search-bar .clear-btn.visible {
+            display: block;
+        }
+        .search-bar .clear-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* ============================================================
+                   PAGINATION
+                   ============================================================ */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 8px 0;
+        }
+        .pagination .page-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            min-width: 36px;
+            text-align: center;
+        }
+        .pagination .page-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .pagination .page-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .pagination .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pagination .page-dots {
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media(max-width:400px) {
+            .quick-access-grid {
+                gap: 8px;
+            }
+            .quick-access-item {
+                padding: 10px 4px;
+            }
+            .quick-access-item .icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .quick-access-item .label {
+                font-size: 0.55rem;
+            }
+            .material-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .app-header .greeting .text .name {
+                font-size: 0.9rem;
+            }
+            .login-card {
+                padding: 28px 20px;
+            }
+        }
+        @media(max-width:360px) {
+            .material-grid {
+                grid-template-columns: 1fr;
+            }
+            .quick-access-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* ============================================================
+                   SCROLLBAR STYLING FOR DARK MODE
+                   ============================================================ */
+        [data-theme="dark"] ::-webkit-scrollbar-track {
+            background: var(--gray-800);
+        }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: var(--gray-600);
+        }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+
+        /* ============================================================
+                   ACCESSIBILITY: FOCUS VISIBLE
+                   ============================================================ */
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* ============================================================
+                   THEME TOGGLE
+                   ============================================================ */
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: var(--transition);
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle:hover {
+            background: var(--gray-100);
+            color: var(--text-primary);
+        }
+        [data-theme="dark"] .theme-toggle:hover {
+            background: var(--gray-800);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== LOADING OVERLAY ===== -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-large"></div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================
+    LOGIN PAGE
+    ============================================================ -->
+    <div id="loginPage">
+        <div class="login-card">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Studi<span>ment</span></h1>
+            </div>
+            <p class="subtitle">Student Login · Secure OTP via MSG91</p>
+
+            <form id="loginForm" autocomplete="off" novalidate>
+                <div class="form-group">
+                    <label for="loginMobile">Mobile Number</label>
+                    <input type="tel" id="loginMobile" placeholder="Enter 10-digit mobile number" required maxlength="10" inputmode="numeric" pattern="[0-9]{10}" />
+                </div>
+
+                <!-- OTP Section -->
+                <div class="otp-section hidden" id="otpSection">
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label for="otpInput">Enter OTP</label>
+                        <div class="otp-row">
+                            <input type="text" id="otpInput" placeholder="6-digit OTP" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" />
+                            <button type="button" class="btn-sm" id="verifyOtpBtn">Verify</button>
+                        </div>
+                    </div>
+                    <div class="otp-timer" id="otpTimer">Resend in <span id="otpCountdown">30</span>s</div>
+                    <div class="otp-status" id="otpStatus"></div>
+                    <div style="margin-top:8px;">
+                        <button type="button" class="btn-sm" id="resendOtpBtn" style="width:100%;padding:10px;background:transparent;color:var(--primary);border:1px solid var(--primary);border-radius:var(--radius-sm);font-weight:600;cursor:pointer;font-family:inherit;transition:var(--transition);" disabled>
+                            Resend OTP
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span id="loginBtnText">Send OTP</span>
+                    <span id="loginBtnSpinner" class="spinner hidden"></span>
+                </button>
+                <div class="error-msg" id="loginError"></div>
+            </form>
+
+            <div style="margin-top:16px;text-align:center;font-size:0.75rem;color:var(--text-muted);">
+                <span>By continuing, you agree to our </span>
+                <a href="#" style="color:var(--primary);text-decoration:none;font-weight:500;">Terms</a>
+                <span> &amp; </span>
+                <a href="#" style="color:var(--primary);text-decoration:none;font-weight:500;">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    APP SHELL
+    ============================================================ -->
+    <div id="app">
+
+        <!-- HEADER -->
+        <header class="app-header" id="appHeader">
+            <div class="top-row">
+                <div class="greeting">
+                    <div class="avatar" id="studentAvatar">S</div>
+                    <div class="text">
+                        <div class="name" id="greetingName">Hi, Student 👋</div>
+                        <div class="sub" id="greetingSub">What do you want to learn today?</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button id="logoutBtn" class="danger" aria-label="Sign out" title="Sign Out">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <!-- ==========================================================
+            HOME TAB
+            ========================================================== -->
+            <div class="tab-view active" id="tab-home">
+
+                <!-- Next Class -->
+                <div class="next-class-card" id="nextClassCard">
+                    <div class="label"><i class="fas fa-calendar-check"></i> Next Class</div>
+                    <div class="title" id="nextClassTitle">No upcoming classes</div>
+                    <div class="meta">
+                        <span><i class="far fa-calendar-alt"></i> <span id="nextClassDate">—</span></span>
+                        <span><i class="far fa-clock"></i> <span id="nextClassTime">—</span></span>
+                        <span><i class="fas fa-user"></i> <span id="nextClassTeacher">—</span></span>
+                    </div>
+                    <button class="btn-join" id="joinLiveBtn" disabled><i class="fas fa-play-circle"></i> Join Live</button>
+                </div>
+
+                <!-- Quick Access -->
+                <div class="section-header">
+                    <h3>Quick Access</h3>
+                    <button class="view-all" id="quickAccessViewAll">View All</button>
+                </div>
+                <div class="quick-access-grid">
+                    <div class="quick-access-item" data-section="notes"><div class="icon blue"><i class="fas fa-sticky-note"></i></div><div class="label">Notes</div></div>
+                    <div class="quick-access-item" data-section="tests"><div class="icon purple"><i class="fas fa-check-circle"></i></div><div class="label">Tests</div></div>
+                    <div class="quick-access-item" data-section="live"><div class="icon orange"><i class="fas fa-video"></i></div><div class="label">Live Classes</div></div>
+                    <div class="quick-access-item" data-section="assignments"><div class="icon green"><i class="fas fa-file-alt"></i></div><div class="label">Assignments</div></div>
+                    <div class="quick-access-item" data-section="downloads"><div class="icon red"><i class="fas fa-file-pdf"></i></div><div class="label">Downloads</div></div>
+                    <div class="quick-access-item" data-section="mindmaps"><div class="icon teal"><i class="fas fa-brain"></i></div><div class="label">Mind Maps</div></div>
+                    <div class="quick-access-item" data-section="doubts"><div class="icon pink"><i class="fas fa-question-circle"></i></div><div class="label">Doubts</div></div>
+                    <div class="quick-access-item" data-section="profile"><div class="icon indigo"><i class="fas fa-user"></i></div><div class="label">Profile</div></div>
+                </div>
+
+                <!-- Search -->
+                <div class="search-bar" id="homeSearchBar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="homeSearchInput" placeholder="Search materials, subjects..." />
+                    <button class="clear-btn" id="homeSearchClear"><i class="fas fa-times"></i></button>
+                </div>
+
+                <!-- Activity -->
+                <div class="section-header">
+                    <h3>Recent Activity</h3>
+                    <button class="view-all" id="activityViewAll">View All</button>
+                </div>
+                <div class="activity-list" id="activityList"></div>
+
+                <!-- Learning -->
+                <div class="section-header" style="margin-top:20px;">
+                    <h3>Continue Learning</h3>
+                    <button class="view-all" id="learningViewAll">View All</button>
+                </div>
+                <div class="learning-list" id="learningList"></div>
+            </div>
+
+            <!-- ==========================================================
+            CLASSES TAB
+            ========================================================== -->
+            <div class="tab-view" id="tab-classes">
+                <div class="section-header"><h3>My Subjects</h3></div>
+                <div class="subject-chips" id="subjectChips"></div>
+
+                <div style="margin-top:20px;">
+                    <div class="section-header"><h3>All Materials</h3></div>
+                    <div class="search-bar" id="classSearchBar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="classSearchInput" placeholder="Filter materials..." />
+                        <button class="clear-btn" id="classSearchClear"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="material-grid" id="allMaterialsGrid"></div>
+                    <div class="pagination" id="classPagination"></div>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+            EXPLORE TAB
+            ========================================================== -->
+            <div class="tab-view" id="tab-explore">
+                <div class="explore-sub-nav" id="exploreSubNav">
+                    <button class="sub-nav-item active" data-category="all">All</button>
+                    <button class="sub-nav-item" data-category="pdf">PDFs</button>
+                    <button class="sub-nav-item" data-category="notes">Notes</button>
+                    <button class="sub-nav-item" data-category="assignment">Assignments</button>
+                    <button class="sub-nav-item" data-category="pyq">PYQs</button>
+                    <button class="sub-nav-item" data-category="video">Videos</button>
+                    <button class="sub-nav-item" data-category="test">Tests</button>
+                </div>
+                <div class="material-grid" id="exploreGrid"></div>
+                <div class="pagination" id="explorePagination"></div>
+            </div>
+
+            <!-- ==========================================================
+            DOUBTS TAB
+            ========================================================== -->
+            <div class="tab-view" id="tab-doubts">
+                <div style="margin-bottom:16px;">
+                    <button class="btn-ask-doubt" id="askDoubtBtn"><i class="fas fa-plus-circle"></i> Ask a Doubt</button>
+                </div>
+                <div class="section-header">
+                    <h3>My Doubts</h3>
+                    <div class="doubt-filter-group">
+                        <button class="doubt-filter active" data-filter="all">All</button>
+                        <button class="doubt-filter" data-filter="answered">Answered</button>
+                        <button class="doubt-filter" data-filter="unanswered">Unanswered</button>
+                    </div>
+                </div>
+                <div id="doubtList"></div>
+                <div style="margin-top:20px;">
+                    <div class="section-header"><h3>Recent Doubts</h3></div>
+                    <div id="recentDoubtList"></div>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+            PROFILE TAB
+            ========================================================== -->
+            <div class="tab-view" id="tab-profile">
+                <div class="profile-card">
+                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                        <div class="profile-avatar" id="profileAvatar">S</div>
+                        <div>
+                            <div class="profile-name" id="profileName">Student Name</div>
+                            <div class="profile-institute" id="profileInstitute">Institute Name</div>
+                        </div>
+                    </div>
+                    <div class="profile-grid">
+                        <div class="item"><div class="label">Class</div><div class="value" id="profileClass">—</div></div>
+                        <div class="item"><div class="label">Batch</div><div class="value" id="profileBatch">—</div></div>
+                        <div class="item"><div class="label">Board</div><div class="value" id="profileBoard">—</div></div>
+                        <div class="item"><div class="label">Course</div><div class="value" id="profileCourse">—</div></div>
+                        <div class="item" style="grid-column:span 2;"><div class="label">Mobile</div><div class="value" id="profileMobile">—</div></div>
+                    </div>
+                    <button class="btn-logout" id="profileLogoutBtn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+                </div>
+
+                <!-- Version info -->
+                <div style="text-align:center;margin-top:20px;font-size:0.7rem;color:var(--text-muted);">
+                    Studiment v2.0 · Made with <i class="fas fa-heart" style="color:var(--danger);"></i>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav" role="tablist">
+            <button class="nav-item active" data-tab="home" role="tab" aria-selected="true">
+                <i class="fas fa-home"></i><span>Home</span>
+            </button>
+            <button class="nav-item" data-tab="classes" role="tab" aria-selected="false">
+                <i class="fas fa-book-open"></i><span>My Classes</span>
+            </button>
+            <button class="nav-item" data-tab="explore" role="tab" aria-selected="false">
+                <i class="fas fa-compass"></i><span>Explore</span>
+            </button>
+            <button class="nav-item" data-tab="doubts" role="tab" aria-selected="false">
+                <i class="fas fa-question-circle"></i><span>Doubts</span>
+                <span class="badge-dot" id="doubtBadge"></span>
+            </button>
+            <button class="nav-item" data-tab="profile" role="tab" aria-selected="false">
+                <i class="fas fa-user"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT — Full Production-Ready App with MSG91 OTP
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // CONFIGURATION
+            // ============================================================
+            const CONFIG = {
+                supabaseUrl: 'https://yewnoybauizssgmpzrbg.supabase.co',
+                supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlld25veWJhdWl6c3NnbXB6cmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MDI3NjEsImV4cCI6MjA5ODE3ODc2MX0.e2zdY_-U_zhbXLQWamiatj2PK_qRbTTevIXCRWygTeE',
+                pageSize: 12,
+                sessionKey: 'studiment_session',
+                themeKey: 'studiment_theme',
+                otpExpiry: 30,
+                // MSG91 Credentials
+                msg91AuthKey: '544261ATC2R40Lo6a3b613bP1',
+                msg91TemplateId: '6a3b5f26949ee9cb11001542',
+                msg91CountryCode: 91,
+            };
+
+            // ============================================================
+            // SUPABASE CLIENT
+            // ============================================================
+            const supabase = window.supabase.createClient(
+                CONFIG.supabaseUrl,
+                CONFIG.supabaseAnonKey
+            );
+
+            // ============================================================
+            // STATE
+            // ============================================================
+            let state = {
+                student: null,
+                materials: [],
+                subjects: [],
+                doubts: [],
+                mindmaps: [],
+                downloads: [],
+                assignments: [],
+                liveClasses: [],
+                tests: [],
+                currentTab: 'home',
+                exploreCategory: 'all',
+                doubtFilter: 'all',
+                classPage: 1,
+                explorePage: 1,
+                searchQuery: '',
+                classSearchQuery: '',
+                isLoggedIn: false,
+                otpVerified: false,
+                otpTimer: null,
+                otpCountdown: CONFIG.otpExpiry,
+                isOtpSent: false,
+                theme: 'light',
+                pendingMobile: '',
+                // For MSG91
+                msg91OtpRequestId: null,
+            };
+
+            // ============================================================
+            // DOM REFS
+            // ============================================================
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const loginPage = $('#loginPage');
+            const app = $('#app');
+            const loginForm = $('#loginForm');
+            const loginMobile = $('#loginMobile');
+            const loginBtn = $('#loginBtn');
+            const loginBtnText = $('#loginBtnText');
+            const loginBtnSpinner = $('#loginBtnSpinner');
+            const loginError = $('#loginError');
+            const otpSection = $('#otpSection');
+            const otpInput = $('#otpInput');
+            const verifyOtpBtn = $('#verifyOtpBtn');
+            const resendOtpBtn = $('#resendOtpBtn');
+            const otpTimer = $('#otpTimer');
+            const otpCountdown = $('#otpCountdown');
+            const otpStatus = $('#otpStatus');
+            const loadingOverlay = $('#loadingOverlay');
+            const toastContainer = $('#toastContainer');
+
+            const studentAvatar = $('#studentAvatar');
+            const greetingName = $('#greetingName');
+            const greetingSub = $('#greetingSub');
+            const nextClassTitle = $('#nextClassTitle');
+            const nextClassDate = $('#nextClassDate');
+            const nextClassTime = $('#nextClassTime');
+            const nextClassTeacher = $('#nextClassTeacher');
+            const joinLiveBtn = $('#joinLiveBtn');
+            const activityList = $('#activityList');
+            const learningList = $('#learningList');
+            const subjectChips = $('#subjectChips');
+            const allMaterialsGrid = $('#allMaterialsGrid');
+            const exploreGrid = $('#exploreGrid');
+            const exploreSubNav = $('#exploreSubNav');
+            const doubtList = $('#doubtList');
+            const recentDoubtList = $('#recentDoubtList');
+            const askDoubtBtn = $('#askDoubtBtn');
+            const doubtBadge = $('#doubtBadge');
+            const profileAvatar = $('#profileAvatar');
+            const profileName = $('#profileName');
+            const profileInstitute = $('#profileInstitute');
+            const profileClass = $('#profileClass');
+            const profileBatch = $('#profileBatch');
+            const profileBoard = $('#profileBoard');
+            const profileCourse = $('#profileCourse');
+            const profileMobile = $('#profileMobile');
+            const profileLogoutBtn = $('#profileLogoutBtn');
+            const logoutBtn = $('#logoutBtn');
+            const themeToggle = $('#themeToggle');
+            const themeIcon = $('#themeIcon');
+            const navItems = $$('.bottom-nav .nav-item');
+            const tabViews = {
+                home: $('#tab-home'),
+                classes: $('#tab-classes'),
+                explore: $('#tab-explore'),
+                doubts: $('#tab-doubts'),
+                profile: $('#tab-profile'),
+            };
+            const quickAccessItems = $$('.quick-access-item');
+            const homeSearchInput = $('#homeSearchInput');
+            const homeSearchClear = $('#homeSearchClear');
+            const classSearchInput = $('#classSearchInput');
+            const classSearchClear = $('#classSearchClear');
+            const classPagination = $('#classPagination');
+            const explorePagination = $('#explorePagination');
+            const doubtFilterBtns = $$('.doubt-filter');
+
+            // ============================================================
+            // TOAST SYSTEM
+            // ============================================================
+            function toast(message, type = 'success', duration = 4000) {
+                const el = document.createElement('div');
+                el.className = `toast toast-${type}`;
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-exclamation-circle',
+                    info: 'fa-info-circle',
+                    warning: 'fa-exclamation-triangle',
+                };
+                el.innerHTML = `
+                    <i class="fas ${icons[type] || 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                    <button class="toast-close" aria-label="Close notification">&times;</button>
+                `;
+                toastContainer.appendChild(el);
+                const close = () => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(-10px)';
+                    setTimeout(() => el.remove(), 300);
+                };
+                el.querySelector('.toast-close').addEventListener('click', close);
+                const timer = setTimeout(close, duration);
+                el.addEventListener('mouseenter', () => clearTimeout(timer));
+                el.addEventListener('mouseleave', () => {
+                    setTimeout(close, duration);
+                });
+                return el;
+            }
+
+            // ============================================================
+            // LOADING
+            // ============================================================
+            function showLoading() { loadingOverlay.classList.add('open'); }
+
+            function hideLoading() { loadingOverlay.classList.remove('open'); }
+
+            // ============================================================
+            // THEME
+            // ============================================================
+            function getPreferredTheme() {
+                const saved = localStorage.getItem(CONFIG.themeKey);
+                if (saved) return saved;
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+
+            function setTheme(theme) {
+                state.theme = theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem(CONFIG.themeKey, theme);
+                const icon = themeIcon;
+                if (theme === 'dark') {
+                    icon.className = 'fas fa-sun';
+                } else {
+                    icon.className = 'fas fa-moon';
+                }
+            }
+
+            function toggleTheme() {
+                setTheme(state.theme === 'light' ? 'dark' : 'light');
+            }
+
+            // Initialize theme
+            setTheme(getPreferredTheme());
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // ============================================================
+            // SESSION MANAGEMENT
+            // ============================================================
+            function saveSession(student) {
+                const data = {
+                    student,
+                    timestamp: Date.now(),
+                };
+                try {
+                    localStorage.setItem(CONFIG.sessionKey, JSON.stringify(data));
+                } catch (e) { /* ignore */ }
+            }
+
+            function getSession() {
+                try {
+                    const raw = localStorage.getItem(CONFIG.sessionKey);
+                    if (!raw) return null;
+                    const data = JSON.parse(raw);
+                    // Session expires after 7 days
+                    const maxAge = 7 * 24 * 60 * 60 * 1000;
+                    if (Date.now() - data.timestamp > maxAge) {
+                        localStorage.removeItem(CONFIG.sessionKey);
+                        return null;
+                    }
+                    return data.student;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function clearSession() {
+                localStorage.removeItem(CONFIG.sessionKey);
+            }
+
+            // ============================================================
+            // MSG91 OTP FUNCTIONS
+            // ============================================================
+            async function sendOTP(mobile) {
+                const countryCode = CONFIG.msg91CountryCode;
+                const fullMobile = `${countryCode}${mobile}`;
+
+                try {
+                    const response = await fetch('https://api.msg91.com/api/v5/otp', {
+                        method: 'POST',
+                        headers: {
+                            'authkey': CONFIG.msg91AuthKey,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            mobile: fullMobile,
+                            template_id: CONFIG.msg91TemplateId,
+                            // Optional: you can add extra params like 'otp_expiry' if needed
+                        }),
+                    });
+
+                    const data = await response.json();
+
+                    if (data.type === 'success') {
+                        state.isOtpSent = true;
+                        state.otpVerified = false;
+                        state.pendingMobile = mobile;
+                        state.msg91OtpRequestId = data.request_id || null;
+
+                        // Show OTP section
+                        otpSection.classList.remove('hidden');
+                        otpInput.value = '';
+                        otpInput.focus();
+                        otpStatus.textContent = `OTP sent to ${mobile}`;
+                        otpStatus.className = 'otp-status success';
+                        loginBtnText.textContent = 'Verify OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                        loginBtn.disabled = false;
+                        startOtpTimer();
+                        toast('OTP sent successfully! Check your SMS.', 'success');
+                        return true;
+                    } else {
+                        // Handle error from MSG91
+                        const errorMsg = data.message || 'Failed to send OTP. Please try again.';
+                        toast(errorMsg, 'error');
+                        loginError.textContent = errorMsg;
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Send OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                        return false;
+                    }
+                } catch (err) {
+                    console.error('MSG91 send OTP error:', err);
+                    toast('Network error. Please check your connection.', 'error');
+                    loginError.textContent = 'Network error. Please try again.';
+                    loginBtn.disabled = false;
+                    loginBtnText.textContent = 'Send OTP';
+                    loginBtnSpinner.classList.add('hidden');
+                    return false;
+                }
+            }
+
+            async function verifyOTP(otp) {
+                if (!state.pendingMobile) {
+                    otpStatus.textContent = 'Please request an OTP first.';
+                    otpStatus.className = 'otp-status error';
+                    return false;
+                }
+
+                const countryCode = CONFIG.msg91CountryCode;
+                const fullMobile = `${countryCode}${state.pendingMobile}`;
+
+                try {
+                    const response = await fetch('https://api.msg91.com/api/v5/otp/verify', {
+                        method: 'POST',
+                        headers: {
+                            'authkey': CONFIG.msg91AuthKey,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            mobile: fullMobile,
+                            otp: otp,
+                        }),
+                    });
+
+                    const data = await response.json();
+
+                    if (data.type === 'success') {
+                        state.otpVerified = true;
+                        otpStatus.textContent = '✅ Verified successfully!';
+                        otpStatus.className = 'otp-status success';
+                        if (state.otpTimer) {
+                            clearInterval(state.otpTimer);
+                            state.otpTimer = null;
+                        }
+                        return true;
+                    } else {
+                        const errorMsg = data.message || 'Invalid OTP. Please try again.';
+                        otpStatus.textContent = `❌ ${errorMsg}`;
+                        otpStatus.className = 'otp-status error';
+                        return false;
+                    }
+                } catch (err) {
+                    console.error('MSG91 verify OTP error:', err);
+                    otpStatus.textContent = 'Network error. Please try again.';
+                    otpStatus.className = 'otp-status error';
+                    return false;
+                }
+            }
+
+            function startOtpTimer() {
+                state.otpCountdown = CONFIG.otpExpiry;
+                otpCountdown.textContent = state.otpCountdown;
+                resendOtpBtn.disabled = true;
+                otpTimer.classList.remove('hidden');
+
+                if (state.otpTimer) clearInterval(state.otpTimer);
+                state.otpTimer = setInterval(() => {
+                    state.otpCountdown -= 1;
+                    otpCountdown.textContent = state.otpCountdown;
+                    if (state.otpCountdown <= 0) {
+                        clearInterval(state.otpTimer);
+                        state.otpTimer = null;
+                        resendOtpBtn.disabled = false;
+                        otpTimer.classList.add('hidden');
+                        otpStatus.textContent = 'OTP expired. Request a new one.';
+                        otpStatus.className = 'otp-status error';
+                    }
+                }, 1000);
+            }
+
+            // ============================================================
+            // LOGIN FLOW
+            // ============================================================
+            async function handleLogin(mobile) {
+                loginBtn.disabled = true;
+                loginBtnText.textContent = 'Sending...';
+                loginBtnSpinner.classList.remove('hidden');
+                loginError.textContent = '';
+                otpStatus.textContent = '';
+                otpStatus.className = 'otp-status';
+
+                try {
+                    // Validate mobile
+                    const clean = mobile.replace(/\s/g, '');
+                    if (!/^[0-9]{10}$/.test(clean)) {
+                        loginError.textContent = 'Please enter a valid 10-digit mobile number.';
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Send OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                        return;
+                    }
+
+                    // Check if student exists in Supabase
+                    const { data, error } = await supabase
+                        .from('students')
+                        .select('*, institutes(name)')
+                        .eq('mobile', clean)
+                        .maybeSingle();
+
+                    if (error) {
+                        // If table doesn't exist, we'll use demo mode
+                        console.warn('Supabase query error:', error);
+                        // Use demo data
+                        const demoStudent = {
+                            id: 'demo-' + Date.now(),
+                            name: 'Demo Student',
+                            mobile: clean,
+                            institute_id: 'demo-inst',
+                            institute_name: 'Demo Institute',
+                            class: '12th',
+                            batch: 'A',
+                            board: 'CBSE',
+                            course: 'Science',
+                            status: 'active',
+                        };
+                        state.student = demoStudent;
+                        const sent = await sendOTP(clean);
+                        if (sent) {
+                            loginBtn.disabled = false;
+                            loginBtnText.textContent = 'Verify OTP';
+                            loginBtnSpinner.classList.add('hidden');
+                        } else {
+                            loginBtn.disabled = false;
+                            loginBtnText.textContent = 'Send OTP';
+                            loginBtnSpinner.classList.add('hidden');
+                        }
+                        return;
+                    }
+
+                    if (!data || data.status !== 'active') {
+                        loginError.textContent = 'Access Denied. Please contact your institute.';
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Send OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                        return;
+                    }
+
+                    state.student = {
+                        id: data.id,
+                        name: data.name,
+                        mobile: data.mobile,
+                        institute_id: data.institute_id,
+                        institute_name: data.institutes?.name || 'Institute',
+                        class: data.class || '',
+                        batch: data.batch || '',
+                        board: data.board || '',
+                        course: data.course || '',
+                    };
+
+                    const sent = await sendOTP(clean);
+                    if (sent) {
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Verify OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                    } else {
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Send OTP';
+                        loginBtnSpinner.classList.add('hidden');
+                    }
+
+                } catch (err) {
+                    console.error('Login error:', err);
+                    loginError.textContent = err.message || 'Login failed. Please try again.';
+                    loginBtn.disabled = false;
+                    loginBtnText.textContent = 'Send OTP';
+                    loginBtnSpinner.classList.add('hidden');
+                }
+            }
+
+            async function completeLogin() {
+                if (!state.student) return;
+                if (!state.otpVerified) {
+                    toast('Please verify your OTP first.', 'error');
+                    return;
+                }
+
+                showLoading();
+
+                try {
+                    // Save session
+                    saveSession(state.student);
+
+                    // Load data
+                    await loadAllData();
+
+                    // Show app
+                    loginPage.style.display = 'none';
+                    app.style.display = 'block';
+                    state.isLoggedIn = true;
+
+                    // Update UI
+                    updateHeader();
+                    updateProfile();
+                    renderAll();
+                    showTab('home');
+
+                    toast(`Welcome back, ${state.student.name}! 🎉`, 'success');
+
+                    // Reset login state
+                    loginMobile.value = '';
+                    otpSection.classList.add('hidden');
+                    otpInput.value = '';
+                    otpStatus.textContent = '';
+                    otpStatus.className = 'otp-status';
+                    loginBtnText.textContent = 'Send OTP';
+                    loginBtn.disabled = false;
+                    loginBtnSpinner.classList.add('hidden');
+                    state.isOtpSent = false;
+                    state.otpVerified = false;
+                    state.pendingMobile = '';
+
+                } catch (err) {
+                    console.error('Login completion error:', err);
+                    toast('Failed to load your data. Please try again.', 'error');
+                } finally {
+                    hideLoading();
+                }
+            }
+
+            // ============================================================
+            // DATA LOADING (same as before)
+            // ============================================================
+            async function loadAllData() {
+                if (!state.student) return;
+                showLoading();
+
+                try {
+                    await Promise.all([
+                        loadMaterials(),
+                        loadSubjects(),
+                        loadDoubts(),
+                        loadMindMaps(),
+                        loadDownloads(),
+                        loadAssignments(),
+                        loadLiveClasses(),
+                        loadTests(),
+                    ]);
+                } catch (err) {
+                    console.error('Data loading error:', err);
+                    toast('Some data could not be loaded. Please refresh.', 'warning');
+                } finally {
+                    hideLoading();
+                }
+            }
+
+            async function loadMaterials() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('study_materials')
+                        .select('*')
+                        .eq('institute_id', state.student.institute_id)
+                        .eq('class', state.student.class)
+                        .eq('batch', state.student.batch)
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        state.materials = getDemoMaterials();
+                        return;
+                    }
+                    state.materials = data || [];
+                } catch (e) {
+                    state.materials = getDemoMaterials();
+                }
+            }
+
+            async function loadSubjects() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('subjects')
+                        .select('name')
+                        .eq('institute_id', state.student.institute_id)
+                        .order('name');
+
+                    if (error) {
+                        state.subjects = getDemoSubjects();
+                        return;
+                    }
+                    state.subjects = data || [];
+                } catch (e) {
+                    state.subjects = getDemoSubjects();
+                }
+            }
+
+            async function loadDoubts() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('doubts')
+                        .select('*')
+                        .eq('student_id', state.student.id)
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        state.doubts = getDemoDoubts();
+                        return;
+                    }
+                    state.doubts = data || [];
+                } catch (e) {
+                    state.doubts = getDemoDoubts();
+                }
+                updateDoubtBadge();
+            }
+
+            async function loadMindMaps() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('mindmaps')
+                        .select('*')
+                        .eq('student_id', state.student.id)
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        state.mindmaps = getDemoMindMaps();
+                        return;
+                    }
+                    state.mindmaps = data || [];
+                } catch (e) {
+                    state.mindmaps = getDemoMindMaps();
+                }
+            }
+
+            async function loadDownloads() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('downloads')
+                        .select('*, study_materials(*)')
+                        .eq('student_id', state.student.id)
+                        .order('downloaded_at', { ascending: false });
+
+                    if (error) {
+                        state.downloads = [];
+                        return;
+                    }
+                    state.downloads = data || [];
+                } catch (e) {
+                    state.downloads = [];
+                }
+            }
+
+            async function loadAssignments() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('assignments')
+                        .select('*')
+                        .eq('institute_id', state.student.institute_id)
+                        .eq('class', state.student.class)
+                        .eq('batch', state.student.batch)
+                        .order('due_date', { ascending: true });
+
+                    if (error) {
+                        state.assignments = getDemoAssignments();
+                        return;
+                    }
+                    state.assignments = data || [];
+                } catch (e) {
+                    state.assignments = getDemoAssignments();
+                }
+            }
+
+            async function loadLiveClasses() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('live_classes')
+                        .select('*')
+                        .eq('institute_id', state.student.institute_id)
+                        .eq('class', state.student.class)
+                        .eq('batch', state.student.batch)
+                        .order('start_time', { ascending: true });
+
+                    if (error) {
+                        state.liveClasses = getDemoLiveClasses();
+                        return;
+                    }
+                    state.liveClasses = data || [];
+                } catch (e) {
+                    state.liveClasses = getDemoLiveClasses();
+                }
+            }
+
+            async function loadTests() {
+                if (!state.student) return;
+                try {
+                    const { data, error } = await supabase
+                        .from('tests')
+                        .select('*')
+                        .eq('institute_id', state.student.institute_id)
+                        .eq('class', state.student.class)
+                        .eq('batch', state.student.batch)
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        state.tests = getDemoTests();
+                        return;
+                    }
+                    state.tests = data || [];
+                } catch (e) {
+                    state.tests = getDemoTests();
+                }
+            }
+
+            // ============================================================
+            // DEMO DATA (same as before)
+            // ============================================================
+            function getDemoMaterials() {
+                const subjects = ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English'];
+                const categories = ['pdf', 'notes', 'assignment', 'pyq', 'video', 'test'];
+                const titles = [
+                    'Work, Energy & Power', 'Chemical Reactions', 'Quadratic Equations',
+                    'Cell Structure', 'Grammar Rules', 'Thermodynamics', 'Organic Chemistry',
+                    'Calculus', 'Genetics', 'Literature Review', 'Electromagnetism', 'Periodic Table'
+                ];
+                const now = Date.now();
+                return Array.from({ length: 18 }, (_, i) => ({
+                    id: `mat-${i}`,
+                    title: titles[i % titles.length] + (i > 11 ? ` (${i})` : ''),
+                    subject: subjects[i % subjects.length],
+                    category: categories[i % categories.length],
+                    file_url: i % 3 === 0 ? 'https://example.com/file.pdf' : null,
+                    created_at: new Date(now - i * 86400000 * (1 + (i % 3))).toISOString(),
+                }));
+            }
+
+            function getDemoSubjects() {
+                return [
+                    { name: 'Physics' },
+                    { name: 'Chemistry' },
+                    { name: 'Mathematics' },
+                    { name: 'Biology' },
+                    { name: 'English' },
+                    { name: 'Computer Science' },
+                ];
+            }
+
+            function getDemoDoubts() {
+                const now = Date.now();
+                return [
+                    { id: 'd1', title: 'Newton\'s Laws', subject: 'Physics', chapter: 'Laws of Motion',
+                        question: 'Can someone explain Newton\'s second law with an example?', status: 'answered',
+                        created_at: new Date(now - 3600000 * 2).toISOString() },
+                    { id: 'd2', title: 'Chemical Bonding', subject: 'Chemistry', chapter: 'Chemical Bonding',
+                        question: 'What is the difference between ionic and covalent bonds?', status: 'unanswered',
+                        created_at: new Date(now - 3600000 * 5).toISOString() },
+                    { id: 'd3', title: 'Quadratic Formula', subject: 'Mathematics', chapter: 'Algebra',
+                        question: 'How do I derive the quadratic formula?', status: 'unanswered',
+                        created_at: new Date(now - 3600000 * 24).toISOString() },
+                ];
+            }
+
+            function getDemoMindMaps() {
+                return [
+                    { id: 'mm1', title: 'Physics - Mechanics', created_at: new Date().toISOString() },
+                    { id: 'mm2', title: 'Chemistry - Organic', created_at: new Date(Date.now() - 86400000).toISOString() },
+                ];
+            }
+
+            function getDemoAssignments() {
+                const now = Date.now();
+                return [
+                    { id: 'a1', title: 'Physics Homework', subject: 'Physics', description: 'Solve problems 1-10',
+                        due_date: new Date(now + 86400000 * 3).toISOString(), status: 'upcoming' },
+                    { id: 'a2', title: 'Chemistry Lab Report', subject: 'Chemistry',
+                        description: 'Write a report on titration', due_date: new Date(now + 86400000 * 7).toISOString(),
+                        status: 'upcoming' },
+                ];
+            }
+
+            function getDemoLiveClasses() {
+                const now = Date.now();
+                return [
+                    { id: 'lc1', title: 'Physics Lecture', subject: 'Physics', teacher: 'Dr. Sharma',
+                        start_time: new Date(now + 3600000 * 2).toISOString(), recording_url: '' },
+                    { id: 'lc2', title: 'Chemistry Revision', subject: 'Chemistry', teacher: 'Prof. Patel',
+                        start_time: new Date(now + 86400000 * 2).toISOString(), recording_url: '' },
+                ];
+            }
+
+            function getDemoTests() {
+                const now = Date.now();
+                return [
+                    { id: 't1', title: 'Physics Quiz 1', subject: 'Physics', total_marks: 20, score: 15,
+                        status: 'completed', created_at: new Date(now - 86400000 * 2).toISOString() },
+                    { id: 't2', title: 'Chemistry Test', subject: 'Chemistry', total_marks: 30, score: null,
+                        status: 'upcoming', created_at: new Date(now).toISOString() },
+                ];
+            }
+
+            // ============================================================
+            // RENDER FUNCTIONS (same as before)
+            // ============================================================
+            function updateHeader() {
+                if (!state.student) return;
+                const init = getInitials(state.student.name);
+                studentAvatar.textContent = init;
+                greetingName.textContent = `Hi, ${state.student.name} 👋`;
+                greetingSub.textContent = 'What do you want to learn today?';
+            }
+
+            function updateProfile() {
+                if (!state.student) return;
+                const init = getInitials(state.student.name);
+                profileAvatar.textContent = init;
+                profileName.textContent = state.student.name;
+                profileInstitute.textContent = state.student.institute_name || 'Institute';
+                profileClass.textContent = state.student.class || '—';
+                profileBatch.textContent = state.student.batch || '—';
+                profileBoard.textContent = state.student.board || '—';
+                profileCourse.textContent = state.student.course || '—';
+                profileMobile.textContent = state.student.mobile || '—';
+            }
+
+            function updateDoubtBadge() {
+                const unanswered = state.doubts.filter(d => d.status !== 'answered').length;
+                doubtBadge.style.display = unanswered > 0 ? 'block' : 'none';
+            }
+
+            function getInitials(name) {
+                if (!name) return 'S';
+                const parts = name.trim().split(' ');
+                if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+                return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+
+            function formatDate(d) {
+                if (!d) return '';
+                try {
+                    const dt = new Date(d);
+                    if (isNaN(dt.getTime())) return '';
+                    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                } catch { return ''; }
+            }
+
+            function formatTime(d) {
+                if (!d) return '';
+                try {
+                    const dt = new Date(d);
+                    if (isNaN(dt.getTime())) return '';
+                    return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                } catch { return ''; }
+            }
+
+            function timeAgo(d) {
+                if (!d) return '';
+                try {
+                    const dt = new Date(d);
+                    if (isNaN(dt.getTime())) return '';
+                    const now = new Date();
+                    const diff = Math.floor((now - dt) / 1000);
+                    if (diff < 10) return 'Just now';
+                    if (diff < 60) return diff + 's ago';
+                    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+                    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+                    if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+                    return formatDate(d);
+                } catch { return ''; }
+            }
+
+            function getCategoryIcon(cat) {
+                const map = { pdf: 'fa-file-pdf', notes: 'fa-sticky-note', assignment: 'fa-file-alt', pyq: 'fa-history',
+                    video: 'fa-video', test: 'fa-check-circle' };
+                return map[cat] || 'fa-file';
+            }
+
+            function getCategoryLabel(cat) {
+                const map = { pdf: 'PDF', notes: 'Notes', assignment: 'Assignment', pyq: 'PYQ', video: 'Video',
+                    test: 'Test' };
+                return map[cat] || cat;
+            }
+
+            function safeGet(obj, path, fallback = '') {
+                try {
+                    const parts = path.split('.');
+                    let current = obj;
+                    for (const part of parts) {
+                        if (current == null) return fallback;
+                        current = current[part];
+                    }
+                    return current != null ? current : fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            // ============================================================
+            // RENDER: All
+            // ============================================================
+            function renderAll() {
+                renderNextClass();
+                renderActivity();
+                renderLearning();
+                renderSubjects();
+                renderAllMaterials();
+                renderExplore();
+                renderDoubts();
+                renderRecentDoubts();
+                updateDoubtBadge();
+            }
+
+            // ============================================================
+            // RENDER: Next Class
+            // ============================================================
+            function renderNextClass() {
+                const now = new Date();
+                const live = state.liveClasses.filter(lc => new Date(lc.start_time) > now);
+                if (live.length > 0) {
+                    const next = live[0];
+                    nextClassTitle.textContent = `${safeGet(next, 'subject', 'Class')} – ${safeGet(next, 'title', 'Session')}`;
+                    nextClassDate.textContent = formatDate(next.start_time);
+                    nextClassTime.textContent = formatTime(next.start_time);
+                    nextClassTeacher.textContent = safeGet(next, 'teacher', 'Instructor');
+                    joinLiveBtn.disabled = false;
+                    joinLiveBtn.onclick = () => {
+                        const url = safeGet(next, 'recording_url', '');
+                        if (url) {
+                            window.open(url, '_blank');
+                        } else {
+                            toast('Join link will be available soon.', 'info');
+                        }
+                    };
+                } else {
+                    nextClassTitle.textContent = 'No upcoming classes 🎯';
+                    nextClassDate.textContent = '—';
+                    nextClassTime.textContent = '—';
+                    nextClassTeacher.textContent = '—';
+                    joinLiveBtn.disabled = true;
+                    joinLiveBtn.onclick = null;
+                }
+            }
+
+            // ============================================================
+            // RENDER: Activity
+            // ============================================================
+            function renderActivity() {
+                const items = state.materials.slice(0, 6);
+                if (items.length === 0) {
+                    activityList.innerHTML = `
+                        <div class="empty-state" style="padding:20px 0;">
+                            <i class="fas fa-inbox" style="font-size:1.5rem;"></i>
+                            <p style="font-size:0.85rem;">No recent activity</p>
+                        </div>`;
+                    return;
+                }
+                const actionMap = {
+                    pdf: 'Uploaded a new PDF',
+                    notes: 'Added new notes',
+                    assignment: 'Posted a new assignment',
+                    pyq: 'Added PYQs',
+                    video: 'Uploaded a video',
+                    test: 'Published a test',
+                };
+                const bgMap = { pdf: '#FEE2E2', notes: '#DBEAFE', assignment: '#D1FAE5', pyq: '#FEF3C7',
+                    video: '#EDE9FE', test: '#FCE7F3' };
+                const colorMap = { pdf: '#991B1B', notes: '#1E40AF', assignment: '#065F46', pyq: '#92400E',
+                    video: '#6D28D9', test: '#9D174D' };
+                const darkBgMap = { pdf: '#450A0A', notes: '#0A1628', assignment: '#064E3B', pyq: '#78350F',
+                    video: '#2E1A5E', test: '#831843' };
+                const darkColorMap = { pdf: '#F87171', notes: '#60A5FA', assignment: '#34D399', pyq: '#FBBF24',
+                    video: '#A78BFA', test: '#F472B6' };
+
+                let html = '';
+                items.forEach((m) => {
+                    const cat = safeGet(m, 'category', 'pdf');
+                    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                    const bg = isDark ? (darkBgMap[cat] || '#334155') : (bgMap[cat] || '#F3F4F6');
+                    const color = isDark ? (darkColorMap[cat] || '#94A3B8') : (colorMap[cat] || '#6B7280');
+                    const action = actionMap[cat] || 'Updated content';
+                    const subject = safeGet(m, 'subject', 'General');
+                    const title = safeGet(m, 'title', 'Untitled');
+                    html += `
+                        <div class="activity-item">
+                            <div class="activity-icon" style="background:${bg};color:${color};">
+                                <i class="fas ${getCategoryIcon(cat)}"></i>
+                            </div>
+                            <div class="activity-info">
+                                <div class="title">${action} in ${subject}</div>
+                                <div class="desc">${title} · ${getCategoryLabel(cat)}</div>
+                            </div>
+                            <div class="activity-time">${timeAgo(m.created_at)}</div>
+                        </div>`;
+                });
+                activityList.innerHTML = html;
+            }
+
+            // ============================================================
+            // RENDER: Learning
+            // ============================================================
+            function renderLearning() {
+                let subjectNames = [];
+                if (state.subjects.length > 0) {
+                    subjectNames = state.subjects.map(s => s.name);
+                } else {
+                    const set = new Set(state.materials.map(m => m.subject).filter(Boolean));
+                    subjectNames = Array.from(set);
+                }
+                if (subjectNames.length === 0) subjectNames = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
+
+                const topics = ['Work, Energy & Power', 'Chemical Reactions', 'Quadratic Equations', 'Cell Structure',
+                    'Grammar & Writing', 'Algorithms'
+                ];
+                const progress = [72, 48, 35, 25, 60, 15];
+
+                let html = '';
+                const count = Math.min(subjectNames.length, 4);
+                for (let i = 0; i < count; i++) {
+                    const p = progress[i % progress.length];
+                    const topic = topics[i % topics.length];
+                    html += `
+                        <div class="learning-item">
+                            <div class="top">
+                                <span class="subject">${subjectNames[i]}</span>
+                                <span class="percent">${p}%</span>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${topic}</div>
+                            <div class="progress-track"><div class="fill" style="width:${p}%;"></div></div>
+                        </div>`;
+                }
+                learningList.innerHTML = html || `
+                    <div class="empty-state" style="padding:20px 0;">
+                        <i class="fas fa-book" style="font-size:1.5rem;"></i>
+                        <p style="font-size:0.85rem;">No learning data available</p>
+                    </div>`;
+            }
+
+            // ============================================================
+            // RENDER: Subjects
+            // ============================================================
+            function renderSubjects() {
+                if (state.subjects.length === 0) {
+                    subjectChips.innerHTML = `
+                        <div class="empty-state" style="padding:10px 0;">
+                            <p style="font-size:0.85rem;">No subjects assigned yet</p>
+                        </div>`;
+                    return;
+                }
+                subjectChips.innerHTML = state.subjects.map(s =>
+                    `<span class="subject-chip">${s.name}</span>`
+                ).join('');
+            }
+
+            // ============================================================
+            // RENDER: All Materials (with pagination)
+            // ============================================================
+            function renderAllMaterials() {
+                const query = state.classSearchQuery.toLowerCase().trim();
+                let filtered = state.materials;
+                if (query) {
+                    filtered = filtered.filter(m =>
+                        safeGet(m, 'title', '').toLowerCase().includes(query) ||
+                        safeGet(m, 'subject', '').toLowerCase().includes(query)
+                    );
+                }
+
+                const pageSize = CONFIG.pageSize;
+                const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+                const page = Math.min(state.classPage, totalPages);
+                const start = (page - 1) * pageSize;
+                const end = start + pageSize;
+                const pageItems = filtered.slice(start, end);
+
+                if (pageItems.length === 0) {
+                    allMaterialsGrid.innerHTML = `
+                        <div class="empty-state" style="padding:30px 0;grid-column:span 2;">
+                            <i class="fas fa-inbox"></i>
+                            <p>${query ? 'No matching materials found' : 'No materials available'}</p>
+                        </div>`;
+                    classPagination.innerHTML = '';
+                    return;
+                }
+
+                allMaterialsGrid.innerHTML = pageItems.map(m => materialCardHTML(m)).join('');
+                renderPagination(classPagination, page, totalPages, (p) => {
+                    state.classPage = p;
+                    renderAllMaterials();
+                });
+            }
+
+            // ============================================================
+            // RENDER: Explore (with pagination)
+            // ============================================================
+            function renderExplore() {
+                let filtered = state.materials;
+                if (state.exploreCategory !== 'all') {
+                    filtered = filtered.filter(m => (m.category || '') === state.exploreCategory);
+                }
+
+                const pageSize = CONFIG.pageSize;
+                const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+                const page = Math.min(state.explorePage, totalPages);
+                const start = (page - 1) * pageSize;
+                const end = start + pageSize;
+                const pageItems = filtered.slice(start, end);
+
+                if (pageItems.length === 0) {
+                    exploreGrid.innerHTML = `
+                        <div class="empty-state" style="grid-column:span 2;">
+                            <i class="fas fa-inbox"></i>
+                            <p>No ${state.exploreCategory === 'all' ? 'materials' : state.exploreCategory} available</p>
+                        </div>`;
+                    explorePagination.innerHTML = '';
+                    return;
+                }
+
+                exploreGrid.innerHTML = pageItems.map(m => materialCardHTML(m)).join('');
+                renderPagination(explorePagination, page, totalPages, (p) => {
+                    state.explorePage = p;
+                    renderExplore();
+                });
+            }
+
+            // ============================================================
+            // RENDER: Material Card
+            // ============================================================
+            function materialCardHTML(m) {
+                const cat = safeGet(m, 'category', 'pdf');
+                const title = safeGet(m, 'title', 'Untitled');
+                const subject = safeGet(m, 'subject', '');
+                const date = formatDate(m.created_at);
+                const url = safeGet(m, 'file_url', '');
+                const hasUrl = url && url.startsWith('http');
+
+                return `
+                    <div class="material-card">
+                        <div class="card-top">
+                            <div class="card-icon ${cat}"><i class="fas ${getCategoryIcon(cat)}"></i></div>
+                            <span class="category-badge-sm ${cat}">${getCategoryLabel(cat)}</span>
+                        </div>
+                        <div class="card-title">${title}</div>
+                        <div class="card-meta">${subject} · ${date}</div>
+                        <div class="card-actions">
+                            <button class="btn-sm" ${hasUrl ? `onclick="window.open('${url}','_blank')"` : 'disabled'}>
+                                <i class="fas ${hasUrl ? 'fa-eye' : 'fa-lock'}"></i> ${hasUrl ? 'View' : 'Unavailable'}
+                            </button>
+                        </div>
+                    </div>`;
+            }
+
+            // ============================================================
+            // RENDER: Pagination
+            // ============================================================
+            function renderPagination(container, current, total, onPageChange) {
+                if (total <= 1) {
+                    container.innerHTML = '';
+                    return;
+                }
+                let html = '';
+                const maxVisible = 5;
+                let startPage = Math.max(1, current - Math.floor(maxVisible / 2));
+                let endPage = Math.min(total, startPage + maxVisible - 1);
+                if (endPage - startPage < maxVisible - 1) {
+                    startPage = Math.max(1, endPage - maxVisible + 1);
+                }
+
+                html +=
+                    `<button class="page-btn" ${current <= 1 ? 'disabled' : ''} data-page="${current - 1}"><i class="fas fa-chevron-left"></i></button>`;
+
+                if (startPage > 1) {
+                    html += `<button class="page-btn" data-page="1">1</button>`;
+                    if (startPage > 2) html += `<span class="page-dots">…</span>`;
+                }
+
+                for (let i = startPage; i <= endPage; i++) {
+                    html +=
+                        `<button class="page-btn ${i === current ? 'active' : ''}" data-page="${i}">${i}</button>`;
+                }
+
+                if (endPage < total) {
+                    if (endPage < total - 1) html += `<span class="page-dots">…</span>`;
+                    html += `<button class="page-btn" data-page="${total}">${total}</button>`;
+                }
+
+                html +=
+                    `<button class="page-btn" ${current >= total ? 'disabled' : ''} data-page="${current + 1}"><i class="fas fa-chevron-right"></i></button>`;
+
+                container.innerHTML = html;
+                container.querySelectorAll('.page-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (btn.disabled) return;
+                        const page = parseInt(btn.dataset.page);
+                        if (!isNaN(page) && page >= 1 && page <= total) {
+                            onPageChange(page);
+                        }
+                    });
+                });
+            }
+
+            // ============================================================
+            // RENDER: Doubts
+            // ============================================================
+            function renderDoubts() {
+                let filtered = state.doubts;
+                if (state.doubtFilter === 'answered') {
+                    filtered = filtered.filter(d => d.status === 'answered');
+                } else if (state.doubtFilter === 'unanswered') {
+                    filtered = filtered.filter(d => d.status !== 'answered');
+                }
+
+                if (filtered.length === 0) {
+                    doubtList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-question-circle"></i>
+                            <p>No doubts ${state.doubtFilter === 'all' ? '' : state.doubtFilter}</p>
+                            <div class="sub">Ask a doubt to get help from experts</div>
+                        </div>`;
+                    return;
+                }
+
+                doubtList.innerHTML = filtered.map(d => `
+                    <div class="doubt-card">
+                        <div class="doubt-title">${safeGet(d, 'title', 'Untitled')}</div>
+                        <div class="doubt-meta">
+                            <span>${safeGet(d, 'subject', '')}</span>
+                            <span>${safeGet(d, 'chapter', '')}</span>
+                        </div>
+                        <div class="doubt-question">${safeGet(d, 'question', '')}</div>
+                        <span class="doubt-status ${safeGet(d, 'status', 'unanswered')}">
+                            ${safeGet(d, 'status', 'unanswered').charAt(0).toUpperCase() + safeGet(d, 'status', 'unanswered').slice(1)}
+                        </span>
+                        <div class="doubt-footer">
+                            <span class="time">${timeAgo(d.created_at)}</span>
+                            <div class="actions">
+                                ${d.status === 'unanswered' ? 
+                                    '<button onclick="window.toast(\'Expert will answer soon\',\'info\')"><i class="fas fa-clock"></i></button>' : 
+                                    '<button onclick="window.toast(\'Answer viewed\',\'success\')"><i class="fas fa-check-circle"></i></button>'}
+                                <button onclick="window.toast(\'Bookmarked\',\'success\')"><i class="fas fa-bookmark"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ============================================================
+            // RENDER: Recent Doubts
+            // ============================================================
+            function renderRecentDoubts() {
+                const recent = state.doubts.slice(0, 3);
+                if (recent.length === 0) {
+                    recentDoubtList.innerHTML = `
+                        <div class="empty-state" style="padding:20px 0;">
+                            <i class="fas fa-inbox" style="font-size:1.5rem;"></i>
+                            <p style="font-size:0.85rem;">No recent doubts</p>
+                        </div>`;
+                    return;
+                }
+                recentDoubtList.innerHTML = recent.map(d => `
+                    <div class="doubt-card" style="margin-bottom:8px;">
+                        <div class="doubt-title">${safeGet(d, 'title', 'Untitled')}</div>
+                        <div class="doubt-meta"><span>${safeGet(d, 'subject', '')}</span><span>${safeGet(d, 'chapter', '')}</span></div>
+                        <div class="doubt-question">${safeGet(d, 'question', '')}</div>
+                        <span class="doubt-status ${safeGet(d, 'status', 'unanswered')}">${safeGet(d, 'status', 'unanswered').charAt(0).toUpperCase() + safeGet(d, 'status', 'unanswered').slice(1)}</span>
+                        <div class="doubt-footer"><span class="time">${timeAgo(d.created_at)}</span></div>
+                    </div>
+                `).join('');
+            }
+
+            // ============================================================
+            // TAB MANAGEMENT
+            // ============================================================
+            function showTab(tab) {
+                state.currentTab = tab;
+                Object.keys(tabViews).forEach(key => {
+                    tabViews[key].classList.toggle('active', key === tab);
+                });
+                navItems.forEach(item => {
+                    const isActive = item.dataset.tab === tab;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                if (tab === 'explore') renderExplore();
+                if (tab === 'doubts') { renderDoubts();
+                    renderRecentDoubts(); }
+                if (tab === 'classes') renderAllMaterials();
+                if (tab === 'home') {
+                    renderActivity();
+                    renderLearning();
+                }
+            }
+
+            // ============================================================
+            // LOGOUT
+            // ============================================================
+            function logout() {
+                clearSession();
+                state.isLoggedIn = false;
+                state.student = null;
+                state.materials = [];
+                state.subjects = [];
+                state.doubts = [];
+                state.mindmaps = [];
+                state.downloads = [];
+                state.assignments = [];
+                state.liveClasses = [];
+                state.tests = [];
+                state.otpVerified = false;
+                state.isOtpSent = false;
+                if (state.otpTimer) {
+                    clearInterval(state.otpTimer);
+                    state.otpTimer = null;
+                }
+                app.style.display = 'none';
+                loginPage.style.display = 'flex';
+                loginMobile.value = '';
+                loginError.textContent = '';
+                loginBtn.disabled = false;
+                loginBtnText.textContent = 'Send OTP';
+                loginBtnSpinner.classList.add('hidden');
+                otpSection.classList.add('hidden');
+                otpInput.value = '';
+                otpStatus.textContent = '';
+                otpStatus.className = 'otp-status';
+                toast('Signed out successfully.', 'info');
+            }
+
+            // ============================================================
+            // EVENT BINDING
+            // ============================================================
+
+            // -- Login Form --
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const mobile = loginMobile.value.trim();
+                if (!mobile) {
+                    loginError.textContent = 'Please enter your mobile number.';
+                    return;
+                }
+                await handleLogin(mobile);
+            });
+
+            // -- Verify OTP --
+            verifyOtpBtn.addEventListener('click', async () => {
+                const otp = otpInput.value.trim();
+                if (!otp) {
+                    otpStatus.textContent = 'Please enter the OTP.';
+                    otpStatus.className = 'otp-status error';
+                    return;
+                }
+                const verified = await verifyOTP(otp);
+                if (verified) {
+                    completeLogin();
+                }
+            });
+
+            otpInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    verifyOtpBtn.click();
+                }
+            });
+
+            // -- Resend OTP --
+            resendOtpBtn.addEventListener('click', async () => {
+                if (state.pendingMobile) {
+                    const sent = await sendOTP(state.pendingMobile);
+                    if (sent) {
+                        toast('OTP resent successfully!', 'info');
+                    }
+                }
+            });
+
+            // -- Navigation --
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const tab = item.dataset.tab;
+                    if (tab) showTab(tab);
+                });
+            });
+
+            // -- Quick Access --
+            quickAccessItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const section = item.dataset.section;
+                    const tabMap = {
+                        notes: 'explore',
+                        tests: 'explore',
+                        live: 'explore',
+                        assignments: 'explore',
+                        downloads: 'explore',
+                        mindmaps: 'explore',
+                        doubts: 'doubts',
+                        profile: 'profile',
+                    };
+                    const catMap = {
+                        notes: 'notes',
+                        tests: 'test',
+                        live: 'video',
+                        assignments: 'assignment',
+                        downloads: 'pdf',
+                        mindmaps: 'all',
+                    };
+                    const tab = tabMap[section] || 'home';
+                    if (tab === 'explore') {
+                        const cat = catMap[section] || 'all';
+                        state.exploreCategory = cat;
+                        state.explorePage = 1;
+                        exploreSubNav.querySelectorAll('.sub-nav-item').forEach(btn => {
+                            btn.classList.toggle('active', btn.dataset.category === cat);
+                        });
+                        showTab('explore');
+                        renderExplore();
+                    } else if (tab === 'doubts') {
+                        showTab('doubts');
+                    } else if (tab === 'profile') {
+                        showTab('profile');
+                    } else {
+                        showTab('home');
+                    }
+                });
+            });
+
+            // -- Explore Sub-Nav --
+            exploreSubNav.addEventListener('click', (e) => {
+                const btn = e.target.closest('.sub-nav-item');
+                if (!btn) return;
+                exploreSubNav.querySelectorAll('.sub-nav-item').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.exploreCategory = btn.dataset.category;
+                state.explorePage = 1;
+                renderExplore();
+            });
+
+            // -- Doubt Filters --
+            doubtFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    doubtFilterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.doubtFilter = btn.dataset.filter;
+                    renderDoubts();
+                });
+            });
+
+            // -- Ask Doubt --
+            askDoubtBtn.addEventListener('click', () => {
+                toast('💬 Doubt submission form coming soon!', 'info');
+            });
+
+            // -- View All buttons --
+            document.getElementById('quickAccessViewAll').addEventListener('click', () => {
+                state.exploreCategory = 'all';
+                state.explorePage = 1;
+                exploreSubNav.querySelectorAll('.sub-nav-item').forEach(b =>
+                    b.classList.toggle('active', b.dataset.category === 'all'));
+                showTab('explore');
+                renderExplore();
+            });
+            document.getElementById('activityViewAll').addEventListener('click', () => showTab('classes'));
+            document.getElementById('learningViewAll').addEventListener('click', () => showTab('classes'));
+
+            // -- Search --
+            homeSearchInput.addEventListener('input', (e) => {
+                const q = e.target.value.trim();
+                homeSearchClear.classList.toggle('visible', q.length > 0);
+                state.searchQuery = q;
+                if (q.length > 0) {
+                    const filtered = state.materials.filter(m =>
+                        safeGet(m, 'title', '').toLowerCase().includes(q.toLowerCase()) ||
+                        safeGet(m, 'subject', '').toLowerCase().includes(q.toLowerCase())
+                    );
+                    if (filtered.length > 0) {
+                        const items = filtered.slice(0, 5);
+                        let html = '';
+                        items.forEach(m => {
+                            html += `
+                                <div class="activity-item">
+                                    <div class="activity-info">
+                                        <div class="title">${safeGet(m, 'title', 'Untitled')}</div>
+                                        <div class="desc">${safeGet(m, 'subject', '')} · ${getCategoryLabel(safeGet(m, 'category', 'pdf'))}</div>
+                                    </div>
+                                    <div class="activity-time">${timeAgo(m.created_at)}</div>
+                                </div>`;
+                        });
+                        activityList.innerHTML = html;
+                    } else {
+                        activityList.innerHTML =
+                            `<div class="empty-state" style="padding:20px 0;"><p style="font-size:0.85rem;">No results for "${q}"</p></div>`;
+                    }
+                } else {
+                    renderActivity();
+                }
+            });
+
+            homeSearchClear.addEventListener('click', () => {
+                homeSearchInput.value = '';
+                homeSearchClear.classList.remove('visible');
+                state.searchQuery = '';
+                renderActivity();
+                homeSearchInput.focus();
+            });
+
+            // -- Class Search --
+            classSearchInput.addEventListener('input', (e) => {
+                const q = e.target.value.trim();
+                classSearchClear.classList.toggle('visible', q.length > 0);
+                state.classSearchQuery = q;
+                state.classPage = 1;
+                renderAllMaterials();
+            });
+
+            classSearchClear.addEventListener('click', () => {
+                classSearchInput.value = '';
+                classSearchClear.classList.remove('visible');
+                state.classSearchQuery = '';
+                state.classPage = 1;
+                renderAllMaterials();
+                classSearchInput.focus();
+            });
+
+            // -- Logout --
+            logoutBtn.addEventListener('click', logout);
+            profileLogoutBtn.addEventListener('click', logout);
+
+            // -- Keyboard shortcuts --
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    const activeTab = state.currentTab;
+                    if (activeTab === 'home') {
+                        homeSearchInput.focus();
+                    } else if (activeTab === 'classes') {
+                        classSearchInput.focus();
+                    }
+                }
+                if (e.key === 'Escape') {
+                    if (document.activeElement === homeSearchInput) {
+                        homeSearchInput.blur();
+                        homeSearchInput.value = '';
+                        homeSearchClear.classList.remove('visible');
+                        state.searchQuery = '';
+                        renderActivity();
+                    }
+                    if (document.activeElement === classSearchInput) {
+                        classSearchInput.blur();
+                        classSearchInput.value = '';
+                        classSearchClear.classList.remove('visible');
+                        state.classSearchQuery = '';
+                        state.classPage = 1;
+                        renderAllMaterials();
+                    }
+                }
+            });
+
+            // ============================================================
+            // AUTO-LOGIN on page load
+            // ============================================================
+            async function init() {
+                const saved = getSession();
+                if (saved) {
+                    state.student = saved;
+                    try {
+                        showLoading();
+                        await loadAllData();
+                        loginPage.style.display = 'none';
+                        app.style.display = 'block';
+                        state.isLoggedIn = true;
+                        updateHeader();
+                        updateProfile();
+                        renderAll();
+                        showTab('home');
+                        toast(`Welcome back, ${saved.name}! 👋`, 'success');
+                    } catch (err) {
+                        console.error('Auto-login error:', err);
+                        clearSession();
+                        state.student = null;
+                        loginPage.style.display = 'flex';
+                        app.style.display = 'none';
+                        toast('Session expired. Please login again.', 'warning');
+                    } finally {
+                        hideLoading();
+                    }
+                } else {
+                    loginPage.style.display = 'flex';
+                    app.style.display = 'none';
+                }
+            }
+
+            // ============================================================
+            // EXPOSE HELPERS
+            // ============================================================
+            window.toast = toast;
+            window.supabase = supabase;
+
+            // ============================================================
+            // START
+            // ============================================================
+            init();
+
+        })();
+    </script>
+
+</body>
+</html>
